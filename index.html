@@ -399,7 +399,11 @@ for(const e of EXTRA) if(!FOODS[e[0]]) FOODS[e[0]]={p:e[1],f:e[2],c:e[3],k:e[4]}
 
 // ─── STATO ──────────────────────────────────────────────────────────────────
 let STATE=JSON.parse(JSON.stringify(PLANS));
-let curDay="Lunedì OFF";
+// all'apertura mostra il giorno di oggi (es. domenica → "Domenica ON")
+let curDay=(()=>{
+  const oggi=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][new Date().getDay()];
+  return Object.keys(PLANS).find(d=>d.startsWith(oggi))||Object.keys(PLANS)[0];
+})();
 let swapCtx=null;   // {mi,ii}
 let addCtx=null;    // mi
 let editTargets=false;
