@@ -419,6 +419,7 @@ let editTargets=false;
 let editMealIdx=null; // mi del pasto di cui si sta modificando il target
 let mergeOpen=false;  // pannello "Unisci pasti" aperto
 let mergeSel=[];      // indici dei pasti spuntati da unire
+let mergeMain=null;   // pasto principale scelto a mano (null = quello con più kcal)
 
 // ─── ORARIO COLAZIONE → tutti gli altri pasti a +3h esatte l'uno dall'altro ──
 let mealStartMin=8*60; // default 08:00, in minuti dalla mezzanotte
@@ -612,6 +613,7 @@ function mergeCard(){
       <span><b>${fmtTime(mealStartMin+mealMin(m,mi))} · ${mealName(m)}</b><small>P ${r1(s.p)} · G ${r1(s.f)} · C ${r1(s.c)} · ${Math.round(s.k)} kcal</small></span></label>`;
   }).join("");
   const n=mergeSel.length;
+  const main=n>=2?mainOf(mergeSel):null;
   return `<div class="card">
     <div class="sec-head"><span class="ico">🔗</span><div><h2>Unisci pasti</h2><p>Spunta i pasti da unire: la somma dei macro compare sotto</p></div></div>
     <div class="mchips">${chips}</div>
@@ -621,9 +623,17 @@ function mergeCard(){
       <div><b style="color:var(--c)">${r1(S.c)}</b><span>Car g</span></div>
       <div><b>${Math.round(S.k)}</b><span>Kcal</span></div>
     </div>`:""}
-    <p class="note">Il pasto unito prende l'orario del primo pasto scelto. Puoi cambiare o aggiungere alimenti come negli altri pasti; con "✂️ Separa" torna tutto com'era prima dell'unione.</p>
-    <div class="btns"><button class="btn btn-small" ${n<2?"disabled":""} onclick="mergeMeals()">🔗 Unisci ${n>=2?n+" pasti":""}</button><button class="btn btn2 btn-small" onclick="mergeOpen=false;mergeSel=[];renderDay()">Annulla</button></div>
+    ${n>=2?`<label>Pasto principale</label>
+    <select onchange="mergeMain=+this.value;renderDay()">${[...mergeSel].sort((a,b)=>a-b).map(i=>`<option value="${i}" ${i===main?"selected":""}>${mealName(meals[i])}</option>`).join("")}</select>
+    <p class="note">Tutti i macro finiscono negli alimenti di <b>${mealName(meals[main])}</b>: i carbo sulla sua fonte di carbo, le proteine sulla sua fonte di proteine, i grassi sui suoi grassi. Se gli manca una fonte (es. niente grassi) la prendo dall'altro pasto. Il pasto unito tiene l'orario del principale; con "✂️ Separa" torna tutto com'era prima.</p>`:""}
+    <div class="btns"><button class="btn btn-small" ${n<2?"disabled":""} onclick="mergeMeals()">🔗 Unisci ${n>=2?n+" pasti":""}</button><button class="btn btn2 btn-small" onclick="mergeOpen=false;mergeSel=[];mergeMain=null;renderDay()">Annulla</button></div>
   </div>`;
+}
+// pasto principale: quello scelto a mano, altrimenti quello con più kcal
+function mainOf(sel){
+  const meals=STATE[curDay].meals;
+  if(sel.includes(mergeMain))return mergeMain;
+  return sel.reduce((a,b)=>mealMacros(meals[b]).k>mealMacros(meals[a]).k?b:a,sel[0]);
 }
 function toggleMerge(mi){
   mergeSel=mergeSel.includes(mi)?mergeSel.filter(x=>x!==mi):[...mergeSel,mi];
@@ -637,16 +647,48 @@ function mergeMeals(){
   const tg={p:0,f:0,c:0,k:0};
   sel.forEach(i=>{const t=ensureMealTargets(i);tg.p+=t.p;tg.f+=t.f;tg.c+=t.c;tg.k+=t.k;});
   const parts=sel.map(i=>JSON.parse(JSON.stringify(meals[i])));
+  const main=mainOf(sel);
+  // restano solo gli alimenti del pasto principale; per ogni macro che non ha
+  // una vera fonte tra questi si porta dietro la fonte più ricca degli altri pasti
+  const items=JSON.parse(JSON.stringify(meals[main].items));
+  const cols={p:2,f:3,c:4};
+  ["p","f","c"].forEach(key=>{
+    const col=cols[key],isSrc=it=>it[1]>0&&it[col]/it[1]*100>=SOURCE_MIN[key];
+    if(items.some(isSrc))return;
+    let best=null;
+    sel.forEach(i=>{if(i!==main)meals[i].items.forEach(it=>{if(isSrc(it)&&(!best||it[col]>best[col]))best=it;});});
+    if(best)items.push(JSON.parse(JSON.stringify(best)));
+  });
+  // le verdure (fisse) non si perdono: quelle degli altri pasti si sommano alla
+  // riga di verdure del principale, o vengono aggiunte se non ce l'ha
+  sel.forEach(i=>{if(i!==main)meals[i].items.forEach(it=>{
+    if(it[0]!=="Verdure")return;
+    const v=items.find(x=>x[0]==="Verdure");
+    if(v){for(let c=1;c<=4;c++)v[c]=r1(v[c]+it[c]);v[5]+=it[5];}
+    else items.push(JSON.parse(JSON.stringify(it)));
+  });});
+  const targets={p:r1(tg.p),f:r1(tg.f),c:r1(tg.c),k:Math.round(tg.k)};
+  autoAdjustAll(items,targets); // le fonti del principale crescono fino alla somma dei macro
+  // rifinitura: passi di 0,1 g sulle fonti (verdure escluse) per togliere i
+  // residui di arrotondamento e centrare esattamente la somma dei macro
+  const err=()=>{let e=0;[["p",2],["f",3],["c",4]].forEach(([k,c])=>{e+=Math.abs(items.reduce((x,it)=>x+it[c],0)-targets[k]);});return e;};
+  const regrams=(it,g)=>{const q=g/it[1];return [it[0],r1(g),r1(it[2]*q),r1(it[3]*q),r1(it[4]*q),Math.round(it[5]*q)];};
+  const base=items.map(it=>it.slice());
+  for(let pass=0;pass<40&&err()>0.05;pass++){
+    let best=null,be=err();
+    items.forEach((it,i)=>{if(it[0]==="Verdure"||!(it[1]>0))return;
+      [-0.1,0.1,-0.2,0.2].forEach(st=>{const old=items[i];items[i]=regrams(base[i],old[1]+st);const e=err();if(e<be-1e-9){be=e;best=[i,items[i]];}items[i]=old;});});
+    if(!best)break;items[best[0]]=best[1];
+  }
   const merged={
-    t:sel.map(i=>mealName(meals[i])).join(" + "),
-    slot:meals[sel[0]].slot,
-    items:sel.flatMap(i=>JSON.parse(JSON.stringify(meals[i].items))),
-    targets:{p:r1(tg.p),f:r1(tg.f),c:r1(tg.c),k:Math.round(tg.k)},
-    parts
+    t:[main,...sel.filter(i=>i!==main)].map(i=>mealName(meals[i])).join(" + "),
+    slot:meals[main].slot,
+    items,targets,parts
   };
   for(let j=sel.length-1;j>=0;j--)meals.splice(sel[j],1);
-  meals.splice(sel[0],0,merged);
-  mergeOpen=false;mergeSel=[];swapCtx=null;addCtx=null;editMealIdx=null;
+  meals.push(merged);
+  meals.sort((a,b)=>a.slot-b.slot);
+  mergeOpen=false;mergeSel=[];mergeMain=null;swapCtx=null;addCtx=null;editMealIdx=null;
   renderDay();
 }
 function splitMeal(mi){
