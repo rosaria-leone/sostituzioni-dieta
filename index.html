@@ -161,6 +161,15 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;}
 .mbar.over .t i{background:var(--warn);}
 .meal-actions{display:flex;gap:8px;margin-top:12px;}
 .meal-actions .btn{flex:1;}
+.btn[disabled]{opacity:.45;cursor:not-allowed;}
+/* unisci pasti: elenco dei pasti del giorno da spuntare */
+.mchips{display:grid;gap:8px;margin-top:12px;}
+.mchip{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;}
+.mchip.on{border-color:var(--accent-line);background:var(--accent-soft);}
+.mchip input{width:18px;height:18px;margin:0;accent-color:var(--accent);flex:none;}
+.mchip b{display:block;font-size:.86rem;}
+.mchip small{display:block;margin-top:2px;font-size:.74rem;color:var(--muted);}
+.merged-tag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:.62rem;font-weight:800;letter-spacing:.04em;vertical-align:middle;background:var(--accent-soft);color:var(--accent);}
 .note-free{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-size:.8rem;font-weight:700;}
 .empty{padding:14px 0 4px;text-align:center;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);}
 
@@ -408,6 +417,8 @@ let swapCtx=null;   // {mi,ii}
 let addCtx=null;    // mi
 let editTargets=false;
 let editMealIdx=null; // mi del pasto di cui si sta modificando il target
+let mergeOpen=false;  // pannello "Unisci pasti" aperto
+let mergeSel=[];      // indici dei pasti spuntati da unire
 
 // ─── ORARIO COLAZIONE → tutti gli altri pasti a +3h esatte l'uno dall'altro ──
 let mealStartMin=8*60; // default 08:00, in minuti dalla mezzanotte
@@ -430,8 +441,11 @@ function setMealStart(v){
 }
 // titolo pasto con l'orario ricalcolato (mi = indice del pasto nel giorno = +3h per ogni indice)
 function mealTitle(m,mi){
-  return m.t.replace(/\d{1,2}:\d{2}/,fmtTime(mealStartMin+mi*180));
+  return m.t.replace(/\d{1,2}:\d{2}/,fmtTime(mealStartMin+mealSlot(m,mi)*180));
 }
+// posizione oraria del pasto: dopo un'unione l'indice cambia, ma ogni pasto
+// tiene l'orario della sua posizione originale (slot)
+const mealSlot=(m,mi)=>m.slot??mi;
 
 const r1=x=>Math.round(x*10)/10;
 const pct=(v,t)=>t>0?Math.min(v/t*100,120):0;
@@ -446,7 +460,7 @@ function renderBtns(){
     b.className=tp+"-day"+(d===curDay?" sel":"");
     b.innerHTML=d.slice(0,3)+`<small>${tp.toUpperCase()}</small>`;
     b.title=d.replace(" ON","").replace(" OFF","");
-    b.onclick=()=>{curDay=d;swapCtx=null;addCtx=null;editTargets=false;editMealIdx=null;renderBtns();renderDay();};
+    b.onclick=()=>{curDay=d;swapCtx=null;addCtx=null;editTargets=false;editMealIdx=null;mergeOpen=false;mergeSel=[];renderBtns();renderDay();};
     box.appendChild(b);
   });
 }
@@ -498,6 +512,8 @@ function renderDay(){
     </div>`:""}
   </div>`;
 
+  html+=mergeCard();
+
   // ── pasti ──
   plan.meals.forEach((m,mi)=>{
     let mp=0,mf=0,mc=0,mk=0;
@@ -515,8 +531,8 @@ function renderDay(){
     const n=m.items.length;
     html+=`<div class="card meal${m.free?" free":""}${/WO/.test(m.t)?" wo":""}">
       <div class="meal-head">
-        <div class="time">${fmtTime(mealStartMin+mi*180)}</div>
-        <div class="meal-ttl"><h3>${name}</h3><small>${n} aliment${n===1?"o":"i"}</small></div>
+        <div class="time">${fmtTime(mealStartMin+mealSlot(m,mi)*180)}</div>
+        <div class="meal-ttl"><h3>${name}${m.parts?'<span class="merged-tag">UNITO</span>':""}</h3><small>${n} aliment${n===1?"o":"i"}</small></div>
         <div class="meal-kcal"><b>${Math.round(mk)}</b><span>kcal</span></div>
       </div>
       <div class="items">${rows||'<div class="empty">Nessun alimento in questo pasto.</div>'}</div>
@@ -537,6 +553,7 @@ function renderDay(){
       <div class="meal-actions">
         <button class="btn btn-soft btn-small" onclick="openAdd(${mi})">＋ Aggiungi</button>
         ${editMealIdx===mi?"":`<button class="btn btn2 btn-small" onclick="editMealIdx=${mi};renderDay()">🎯 Target pasto</button>`}
+        ${m.parts?`<button class="btn btn2 btn-small" onclick="splitMeal(${mi})">✂️ Separa</button>`:""}
       </div>`}
       ${addCtx===mi?addPanel(mi):""}
       ${swapCtx&&swapCtx.mi===mi?swapPanel(mi,swapCtx.ii):""}
@@ -560,6 +577,75 @@ function renderDay(){
   if(editTargets){
     document.getElementById("tP")&&document.getElementById("tP").focus();
   }
+}
+
+// ─── UNISCI PASTI ────────────────────────────────────────────────────────────
+// Spunti i pasti (es. Cena + Pre-Nanna), vedi la somma dei macro e li unisci in
+// un solo pasto: alimenti insieme, target = somma dei target. Il pasto unito si
+// usa come gli altri (Cambia, Aggiungi, ricalcoli); "Separa" rimette i pasti
+// com'erano prima dell'unione.
+const mealMacros=m=>{const s={p:0,f:0,c:0,k:0};m.items.forEach(it=>{s.p+=it[2];s.f+=it[3];s.c+=it[4];s.k+=it[5];});return s;};
+const mealName=m=>m.t.replace(/\s*\d{1,2}:\d{2}/g,"").replace(/\s+-\s+/," · ");
+
+function mergeCard(){
+  const meals=STATE[curDay].meals;
+  if(!mergeOpen)return `<div class="card"><div class="sec-head" style="justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:12px"><span class="ico">🔗</span><div><h2>Unisci pasti</h2><p>Somma i macro di più pasti e li trasforma in uno solo</p></div></div>
+      <button class="btn btn-soft btn-small" onclick="mergeOpen=true;mergeSel=[];renderDay()">Scegli</button></div></div>`;
+  const S={p:0,f:0,c:0,k:0};
+  mergeSel.forEach(i=>{const s=mealMacros(meals[i]);S.p+=s.p;S.f+=s.f;S.c+=s.c;S.k+=s.k;});
+  const chips=meals.map((m,mi)=>{
+    if(m.free)return "";
+    const s=mealMacros(m),on=mergeSel.includes(mi);
+    return `<label class="mchip${on?" on":""}"><input type="checkbox" ${on?"checked":""} onchange="toggleMerge(${mi})">
+      <span><b>${fmtTime(mealStartMin+mealSlot(m,mi)*180)} · ${mealName(m)}</b><small>P ${r1(s.p)} · G ${r1(s.f)} · C ${r1(s.c)} · ${Math.round(s.k)} kcal</small></span></label>`;
+  }).join("");
+  const n=mergeSel.length;
+  return `<div class="card">
+    <div class="sec-head"><span class="ico">🔗</span><div><h2>Unisci pasti</h2><p>Spunta i pasti da unire: la somma dei macro compare sotto</p></div></div>
+    <div class="mchips">${chips}</div>
+    ${n?`<div class="summary">
+      <div><b style="color:var(--p)">${r1(S.p)}</b><span>Pro g</span></div>
+      <div><b style="color:var(--f)">${r1(S.f)}</b><span>Gra g</span></div>
+      <div><b style="color:var(--c)">${r1(S.c)}</b><span>Car g</span></div>
+      <div><b>${Math.round(S.k)}</b><span>Kcal</span></div>
+    </div>`:""}
+    <p class="note">Il pasto unito prende l'orario del primo pasto scelto. Puoi cambiare o aggiungere alimenti come negli altri pasti; con "✂️ Separa" torna tutto com'era prima dell'unione.</p>
+    <div class="btns"><button class="btn btn-small" ${n<2?"disabled":""} onclick="mergeMeals()">🔗 Unisci ${n>=2?n+" pasti":""}</button><button class="btn btn2 btn-small" onclick="mergeOpen=false;mergeSel=[];renderDay()">Annulla</button></div>
+  </div>`;
+}
+function toggleMerge(mi){
+  mergeSel=mergeSel.includes(mi)?mergeSel.filter(x=>x!==mi):[...mergeSel,mi];
+  renderDay();
+}
+function mergeMeals(){
+  const meals=STATE[curDay].meals;
+  const sel=[...mergeSel].sort((a,b)=>a-b);
+  if(sel.length<2)return;
+  meals.forEach((m,i)=>{if(m.slot===undefined)m.slot=i;}); // fissa gli orari prima di spostare gli indici
+  const tg={p:0,f:0,c:0,k:0};
+  sel.forEach(i=>{const t=ensureMealTargets(i);tg.p+=t.p;tg.f+=t.f;tg.c+=t.c;tg.k+=t.k;});
+  const parts=sel.map(i=>JSON.parse(JSON.stringify(meals[i])));
+  const merged={
+    t:sel.map(i=>mealName(meals[i])).join(" + "),
+    slot:meals[sel[0]].slot,
+    items:sel.flatMap(i=>JSON.parse(JSON.stringify(meals[i].items))),
+    targets:{p:r1(tg.p),f:r1(tg.f),c:r1(tg.c),k:Math.round(tg.k)},
+    parts
+  };
+  for(let j=sel.length-1;j>=0;j--)meals.splice(sel[j],1);
+  meals.splice(sel[0],0,merged);
+  mergeOpen=false;mergeSel=[];swapCtx=null;addCtx=null;editMealIdx=null;
+  renderDay();
+}
+function splitMeal(mi){
+  const meals=STATE[curDay].meals;
+  const parts=meals[mi].parts;
+  if(!parts)return;
+  meals.splice(mi,1,...parts);
+  meals.sort((a,b)=>a.slot-b.slot);
+  swapCtx=null;addCtx=null;editMealIdx=null;
+  renderDay();
 }
 
 // barre compatte del pasto: valore attuale / target per Pro, Gra, Car, Kcal
@@ -1116,7 +1202,7 @@ async function readLabel(input){
 // ─── RIPRISTINA ──────────────────────────────────────────────────────────────
 function resetDay(){
   STATE[curDay]=JSON.parse(JSON.stringify(PLANS[curDay]));
-  swapCtx=null;addCtx=null;editTargets=false;editMealIdx=null;renderDay();
+  swapCtx=null;addCtx=null;editTargets=false;editMealIdx=null;mergeOpen=false;mergeSel=[];renderDay();
 }
 
 document.getElementById("mealStartInput").value=fmtTime(mealStartMin);
