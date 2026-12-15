@@ -318,93 +318,99 @@ td:first-child,th:first-child{text-align:left;font-weight:600;}
 <script>
 // ─── PIANI BASE (dai PDF) ───────────────────────────────────────────────────
 const PLANS = {
-"Lunedì OFF":{type:"off",tag:"Riposo",targets:{p:175,f:60,c:250,k:2264},meals:[
- {t:"Colazione 08:00",items:[["Avena",33.1,4.8,2.4,20.3,127],["Uovo intero",50,6.5,5.5,0.5,78],["Albume",92.8,10.2,0,0,41],["Noci di pecan",4.8,0.5,3.5,0.2,34],["Mirtilli",56.3,0.4,0.2,8.1,32]]},
- {t:"Spuntino 11:00",items:[["Yogurt greco 0%",120.6,12.4,0,4.8,68],["Avena",32,4.5,2.3,19.5,122],["Burro di arachidi",14.2,3.9,7.2,1.8,88]]},
- {t:"Pranzo 14:00",items:[["Riso",60.6,4.2,0.6,48.4,217],["Salmone fresco",93.7,18.7,12.2,0,194],["Verdure",200,4,0,10,56]]},
- {t:"Merenda 17:00",items:[["Albume",172.9,19,0,0,76],["Pane Azzimo",57.1,6.4,0.5,46.1,216],["Burro di arachidi",16.3,4.3,8.2,2.1,98]]},
- {t:"Cena 20:00",items:[["Polenta (farina di mais)",60,4.8,0.6,45,211],["Tagliata di pollo (Lidl)",197.1,45.2,2.9,2,215],["Verdure",200,4,0,10,56],["Olio EVO",6.1,0,6.4,0,57]]},
- {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",145.9,15.1,0,5.9,83],["Burro di arachidi",14.2,3.8,7.2,1.8,86],["Gallette di riso",29,2.3,0.3,23.5,109]]}
+"Lunedì OFF":{type:"off",tag:"Riposo",targets:{p:175,f:60,c:250,k:2239},meals:[
+ {t:"Colazione 08:00",items:[["Avena",38.2,5.2,2.7,22.2,142],["Uovo intero",50,6.2,4.4,0,64],["Albume",95.3,10.2,0,0,41],["Noci di pecan",4.8,0.3,3.4,0.4,35],["Mirtilli",65,0.6,0.1,6.6,32]]},
+ {t:"Spuntino 11:00",items:[["Yogurt greco 0%",123.8,12.8,0,5,71],["Avena",34.5,4.7,2.4,20,128],["Burro di arachidi",14.1,3.5,7.6,1.1,88]]},
+ {t:"Pranzo 14:00",items:[["Riso",59,4,0.2,47.4,197],["Salmone fresco",93.7,17.2,11.2,0.9,173],["Verdure",200,4,0,10,56]]},
+ {t:"Merenda 17:00",items:[["Albume",177.6,19,0,0,76],["Pane Azzimo",57.4,6.1,0.6,46.9,210],["Burro di arachidi",16.2,4,8.7,1.3,101]]},
+ {t:"Cena 20:00",items:[["Polenta (farina di mais)",61.2,5.3,1.7,45,209],["Tagliata di pollo (Lidl)",202.4,46.6,3,2,221],["Verdure",200,4,0,10,56],["Olio EVO",6.1,0,6.1,0,55]]},
+ {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",149.8,15.4,0,6,85],["Burro di arachidi",14.1,3.5,7.6,1.1,88],["Gallette di riso",29.7,2.4,0.3,24.1,111]]}
 ]},
-"Martedì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2245},meals:[
- {t:"Colazione 08:00",items:[["Avena",12.5,1.7,0.9,7.6,47],["Uovo intero",50,6.5,5.5,0.5,78],["Albume",111.8,12.3,0,0,49],["Noci di pecan",16.5,1.5,11.9,0.7,114],["Mirtilli",44.8,0.3,0.2,6.4,26]]},
- {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",33,2,0.3,26.3,118],["Whey isolate",23.5,21,0.2,0.7,90],["Banana",48.5,0.5,0.2,11.1,43],["Olio EVO",5.2,0,5.2,0,47]]},
+"Martedì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2221},meals:[
+ {t:"Colazione 08:00",items:[["Avena",14.8,2,1,8.6,55],["Uovo intero",50,6.2,4.4,0,64],["Albume",110.7,11.8,0,0,48],["Noci di pecan",16.3,1.2,11.7,1.3,118],["Mirtilli",53,0.5,0.1,5.4,26]]},
+ {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",35.8,2.6,0.2,28.3,119],["Whey isolate",23.3,21,0.2,0.7,89],["Banana",52.5,0.6,0.2,9.1,40],["Olio EVO",5.2,0,5.2,0,47]]},
  {t:"Intra-WO 12:00",items:[["Ciclodestrine",21.1,0,0,21.1,84]]},
- {t:"Pranzo post-WO 14:00",items:[["Cous cous",115.1,15,1.7,83,411],["Petto di pollo",112.5,25.8,1.1,0,112],["Verdure",200,4,0,10,56]]},
- {t:"Merenda 17:00",items:[["Albume",160.6,17.7,0,0,70],["Crema di riso",47.1,2.8,0.4,37.6,169],["Burro di arachidi",10.5,2.8,5.2,1.3,63]]},
- {t:"Cena 20:00",items:[["Riso",27.2,1.9,0.3,21.6,97],["Gamberetti sgusciati congelati",223.5,35.7,1.1,0,156],["Verdure",200,4,0,10,56],["Olio EVO",16.5,0,16.4,0,146]]},
- {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",137.4,14.1,0,5.5,79],["Burro di arachidi",19.4,5,9.3,2.1,113],["Gallette di riso",5.5,0.4,0.1,4.5,21]]}
+ {t:"Pranzo post-WO 14:00",items:[["Cous cous",108.5,14.9,1.2,83,392],["Petto di pollo",111.4,26,0.9,0,111],["Verdure",200,4,0,10,56]]},
+ {t:"Merenda 17:00",items:[["Albume",159.1,17,0,0,68],["Crema di riso",48.1,3.5,0.2,38,160],["Burro di arachidi",10.5,2.6,5.6,0.8,66]]},
+ {t:"Cena 20:00",items:[["Riso",18.9,1.3,0.1,15.2,63],["Gamberetti sgusciati congelati",221.4,36.5,2,6.4,188],["Verdure",200,4,0,10,56],["Olio EVO",16.5,0,16.5,0,148]]},
+ {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",136.1,14,0,5.4,78],["Burro di arachidi",19.4,4.8,10.4,1.6,121],["Gallette di riso",6.3,0.5,0.1,5.1,24]]}
 ]},
-"Mercoledì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2236},meals:[
- {t:"Colazione 08:00",items:[["Avena",12.9,1.8,0.9,7.6,48],["Uovo intero",50,6.5,5.5,0.5,78],["Albume",110.8,12.2,0,0,49],["Noci di pecan",15.8,1.3,11.2,0.5,107],["Mirtilli",44.5,0.3,0.1,6.4,25]]},
- {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",32.4,1.9,0.3,26,117],["Whey isolate",26.8,24.2,0.2,0.8,102],["Banana",47.3,0.5,0.2,10.9,42],["Olio EVO",5.1,0,5.1,0,46]]},
- {t:"Intra-WO 12:00",items:[["Ciclodestrine",20,0,0,20.1,81]]},
- {t:"Pranzo post-WO 14:00",items:[["Patate classiche (crude)",487.5,9.7,0.5,82.9,375],["Petto di pollo",129.8,29.8,1.4,0,130],["Verdure",200,4,0,10,56]]},
- {t:"Merenda 17:00",items:[["Albume",158.1,17.4,0,0,69],["Crema di riso",49.3,2.9,0.5,39.5,177],["Burro di arachidi",10.4,2.7,5.2,1.3,63]]},
- {t:"Cena 20:00",items:[["Riso",26.7,1.9,0.3,21.4,96],["Merluzzo congelato",234.8,33.9,1.9,0,150],["Verdure",200,4,0,10,56],["Olio EVO",16.7,0,16.7,0,150]]},
- {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",139.6,14.3,0,5.6,80],["Burro di arachidi",20.5,5.3,9.9,2.3,120],["Gallette di riso",5.3,0.4,0.1,4.2,19]]}
+"Mercoledì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2224},meals:[
+ {t:"Colazione 08:00",items:[["Avena",14.8,2,1,8.6,55],["Uovo intero",50,6.2,4.4,0,64],["Albume",107.2,11.5,0,0,46],["Noci di pecan",16.1,1.2,11.6,1.3,116],["Mirtilli",51,0.5,0.1,5.2,25]]},
+ {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",35.4,2.6,0.2,28,118],["Whey isolate",25.9,23.3,0.2,0.8,99],["Banana",51.6,0.6,0.2,9,39],["Olio EVO",5.2,0,5.2,0,47]]},
+ {t:"Intra-WO 12:00",items:[["Ciclodestrine",20.1,0,0,20.1,80]]},
+ {t:"Pranzo post-WO 14:00",items:[["Patate classiche (crude)",518.1,10.4,0.5,82.9,373],["Petto di pollo",125.6,29.3,1,0,126],["Verdure",200,4,0,10,56]]},
+ {t:"Merenda 17:00",items:[["Albume",153,16.4,0,0,66],["Crema di riso",50.5,3.7,0.3,39.9,168],["Burro di arachidi",10.6,2.6,5.7,0.8,66]]},
+ {t:"Cena 20:00",items:[["Riso",26.6,1.8,0.1,21.4,89],["Merluzzo congelato",227.2,35.4,1.4,0,154],["Verdure",200,4,0,10,56],["Olio EVO",17,0,17,0,153]]},
+ {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",135.1,13.9,0,5.4,77],["Burro di arachidi",20.4,5.1,11,1.6,128],["Gallette di riso",6.2,0.5,0.1,5,23]]}
 ]},
-"Giovedì OFF":{type:"off",tag:"Riposo",targets:{p:175,f:60,c:250,k:2255},meals:[
- {t:"Colazione 08:00",items:[["Avena",37.7,5.3,2.7,22.8,142],["Uovo intero",50,6.5,5.5,0.5,78],["Albume",94.5,10.4,0,0,42],["Noci di pecan",4.8,0.5,3.5,0.2,33],["Mirtilli",60.1,0.5,0.2,8.8,34]]},
- {t:"Spuntino 11:00",items:[["Whey isolate",19.3,17.4,0.2,0.5,74],["Avena",38,5.3,2.7,22.9,142],["Burro di arachidi",14.9,3.8,7.3,1.8,87]]},
- {t:"Pranzo 14:00",items:[["Riso",60.6,4.2,0.6,48.7,219],["Tonno fresco",121.4,27.8,1.4,0,127],["Verdure",200,4,0,10,56],["Olio EVO",7.9,0,7.7,0,69]]},
- {t:"Merenda 17:00",items:[["Albume",138.3,15.1,0,0,61],["Pane Azzimo",64.3,7,0.6,51.2,239],["Burro di arachidi",17.5,4.5,8.4,2.1,103]]},
- {t:"Cena 20:00",items:[["Patate classiche (crude)",252.3,5.1,0.2,42.9,195],["Carne macinata magra di vitello",134.3,28.1,6.1,0,168],["Verdure",200,4,0,10,56],["Olio EVO",5.2,0,5.1,0,46]]},
- {t:"Pre-Nanna 23:00",items:[["Albume",173.5,19.1,0,0,76],["Burro di arachidi",15.3,3.9,7.5,1.9,89],["Gallette di riso",31.7,2.5,0.3,25.7,119]]}
+"Giovedì OFF":{type:"off",tag:"Riposo",targets:{p:175,f:60,c:250,k:2251},meals:[
+ {t:"Colazione 08:00",items:[["Avena",43.1,5.8,3,25,160],["Uovo intero",50,6.2,4.4,0,64],["Albume",95.8,10.3,0,0,41],["Noci di pecan",4.6,0.3,3.3,0.4,33],["Mirtilli",68.7,0.6,0.1,6.9,34]]},
+ {t:"Spuntino 11:00",items:[["Whey isolate",19.3,17.4,0.2,0.6,74],["Avena",40.5,5.5,2.8,23.5,151],["Burro di arachidi",14.3,3.6,7.7,1.1,89]]},
+ {t:"Pranzo 14:00",items:[["Riso",60.6,4.1,0.2,48.7,202],["Tonno fresco",123.1,28.2,1.5,0,128],["Verdure",200,4,0,10,56],["Olio EVO",7.6,0,7.6,0,68]]},
+ {t:"Merenda 17:00",items:[["Albume",140.2,15,0,0,60],["Pane Azzimo",63.6,6.8,0.6,52,232],["Burro di arachidi",16.8,4.2,9,1.3,105]]},
+ {t:"Cena 20:00",items:[["Patate classiche (crude)",268.1,5.4,0.3,42.9,193],["Carne macinata magra di vitello",136.2,28.5,6.1,0,170],["Verdure",200,4,0,10,56],["Olio EVO",5,0,5,0,45]]},
+ {t:"Pre-Nanna 23:00",items:[["Albume",175.9,18.8,0,0,76],["Burro di arachidi",14.7,3.7,7.9,1.2,92],["Gallette di riso",32.6,2.6,0.3,26.4,122]]}
 ]},
-"Venerdì OFF":{type:"off",tag:"Riposo",targets:{p:175,f:60,c:250,k:2249},meals:[
- {t:"Colazione 08:00",items:[["Avena",46.6,6.7,3.3,28.5,180],["Uovo intero",50,6.5,5.5,0.5,78],["Albume",124.2,13.6,0,0,54],["Noci di pecan",3.4,0.4,2.4,0.1,23],["Mirtilli",59.1,0.4,0.2,8.5,34]]},
- {t:"Spuntino 11:00",items:[["Yogurt greco 0%",159.6,16.5,0,6.3,90],["Avena",44.5,6.1,3.2,26.7,167],["Burro di arachidi",11.5,3.1,5.7,1.4,69]]},
- {t:"Pranzo 14:00",items:[["Pasta di semola",67,8.7,1,48.7,235],["Carne macinata magra di vitello",157.1,32.9,7.1,0,194],["Verdure",200,4,0,10,56],["Olio EVO",3.7,0,4.1,0,37]]},
- {t:"Merenda 17:00",items:[["Albume",173.3,19.1,0,0,76],["Riso soffiato",60.4,4.3,0.6,51,226],["Burro di arachidi",14.6,3.8,7.3,1.8,88]]},
- {t:"Cena 20:00",items:[["Patate classiche (crude)",140.7,2.8,0.2,23.9,109],["Entrecôte",88.9,17.8,12.4,0,184],["Verdure",200,4,0,10,56]]},
- {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",178.7,18.4,0,7.3,103],["Burro di arachidi",13.4,3.6,6.7,1.6,80],["Gallette di riso",29.4,2.3,0.3,23.7,110]]}
+"Venerdì OFF":{type:"off",tag:"Riposo",targets:{p:175,f:60,c:250,k:2253},meals:[
+ {t:"Colazione 08:00",items:[["Avena",52.7,7.1,3.7,30.6,196],["Uovo intero",50,6.2,4.4,0,64],["Albume",126,13.5,0,0,54],["Noci di pecan",3.4,0.2,2.4,0.3,25],["Mirtilli",66.9,0.6,0.1,6.8,33]]},
+ {t:"Spuntino 11:00",items:[["Yogurt greco 0%",161.9,16.7,0,6.5,92],["Avena",46.6,6.3,3.3,27,173],["Burro di arachidi",11.4,2.8,6.1,0.9,71]]},
+ {t:"Pranzo 14:00",items:[["Pasta di semola",67,9,0.8,48.7,228],["Carne macinata magra di vitello",159.6,33.4,7.2,0,200],["Verdure",200,4,0,10,56],["Olio EVO",3.7,0,3.7,0,33]]},
+ {t:"Merenda 17:00",items:[["Albume",175.8,18.8,0,0,76],["Riso soffiato",60.4,3.6,0.6,51.4,214],["Burro di arachidi",14.5,3.6,7.8,1.2,91]]},
+ {t:"Cena 20:00",items:[["Patate classiche (crude)",149.4,3,0.1,23.9,108],["Entrecôte",88.9,17.8,12.4,0,184],["Verdure",200,4,0,10,56]]},
+ {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",181.3,18.7,0,7.3,103],["Burro di arachidi",13.3,3.3,7.1,1.1,83],["Gallette di riso",30,2.4,0.3,24.3,113]]}
 ]},
-"Sabato ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2249},meals:[
- {t:"Colazione 08:00",items:[["Avena",12.4,1.7,0.9,7.3,45],["Uovo intero",50,6.5,5.5,0.5,78],["Albume",113,12.5,0,0,49],["Noci di pecan",14.3,1.3,10.3,0.5,98],["Mirtilli",44.4,0.3,0.1,6.4,25]]},
- {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",33,2,0.3,26.4,118],["Whey isolate",23.7,21.1,0.2,0.7,89],["Banana",48.5,0.5,0.2,11.1,43],["Olio EVO",5.3,0,5.3,0,47]]},
- {t:"Intra-WO 12:00",items:[["Ciclodestrine",21.1,0,0,21,84]]},
- {t:"Pranzo post-WO 14:00",items:[["Pasta di semola",114.3,14.9,1.7,81,403],["Petto di tacchino",124.1,29.8,1.6,0,133],["Verdure",200,4,0,10,56]]},
- {t:"Merenda 17:00",items:[["Albume",157.8,17.3,0,0,70],["Crema di riso",50,3,0.5,40,179],["Burro di arachidi",10.5,2.8,5.3,1.2,63]]},
- {t:"Cena 20:00",items:[["Polenta (farina di mais)",29.1,2.4,0.3,21.9,102],["Fettine di vitello magro",153.6,31.7,3,0,163],["Verdure",200,4,0,10,56],["Olio EVO",15.5,0,15.9,0,143]]},
- {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",139,14.2,0,5.5,79],["Burro di arachidi",18.3,4.6,8.8,2.2,106],["Gallette di riso",5.3,0.4,0.1,4.3,20]]}
+"Sabato ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2216},meals:[
+ {t:"Colazione 08:00",items:[["Avena",14.9,2,1,8.6,55],["Uovo intero",50,6.2,4.4,0,64],["Albume",112.1,12,0,0,48],["Noci di pecan",13.9,1,10,1.1,100],["Mirtilli",51.7,0.5,0.1,5.2,25]]},
+ {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",35.8,2.6,0.2,28.3,119],["Whey isolate",23.7,21.3,0.2,0.7,91],["Banana",52.7,0.6,0.2,9.2,40],["Olio EVO",5.2,0,5.2,0,47]]},
+ {t:"Intra-WO 12:00",items:[["Ciclodestrine",21,0,0,21,84]]},
+ {t:"Pranzo post-WO 14:00",items:[["Pasta di semola",111.4,15,1.3,81,380],["Petto di tacchino",123.1,29.5,1.5,0,132],["Verdure",200,4,0,10,56]]},
+ {t:"Merenda 17:00",items:[["Albume",156.5,16.7,0,0,67],["Crema di riso",51,3.7,0.3,40.3,169],["Burro di arachidi",10.4,2.6,5.6,0.8,65]]},
+ {t:"Cena 20:00",items:[["Polenta (farina di mais)",29.8,2.6,0.8,21.9,102],["Fettine di vitello magro",152.4,31.5,4.1,0,163],["Verdure",200,4,0,10,56],["Olio EVO",15.3,0,15.3,0,138]]},
+ {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",137.9,14.2,0,5.5,79],["Burro di arachidi",18.1,4.5,9.7,1.4,113],["Gallette di riso",6.2,0.5,0.1,5,23]]}
 ]},
-"Domenica ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2236},meals:[
- {t:"Colazione 08:00",items:[["Avena",12.9,1.8,0.9,7.6,48],["Uovo intero",50,6.5,5.5,0.5,78],["Albume",110.8,12.2,0,0,49],["Noci di pecan",15.8,1.3,11.2,0.5,107],["Mirtilli",44.5,0.3,0.1,6.4,25]]},
- {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",32.4,1.9,0.3,26,117],["Whey isolate",26.8,24.2,0.2,0.8,102],["Banana",47.3,0.5,0.2,10.9,42],["Olio EVO",5.1,0,5.1,0,46]]},
- {t:"Intra-WO 12:00",items:[["Ciclodestrine",20,0,0,20.1,81]]},
- {t:"Pranzo post-WO 14:00",items:[["Patate classiche (crude)",487.5,9.7,0.5,82.9,375],["Petto di pollo",129.8,29.8,1.4,0,130],["Verdure",200,4,0,10,56]]},
- {t:"Merenda 17:00",items:[["Albume",158.1,17.4,0,0,69],["Crema di riso",49.3,2.9,0.5,39.5,177],["Burro di arachidi",10.4,2.7,5.2,1.3,63]]},
- {t:"Cena 20:00",items:[["Riso",26.7,1.9,0.3,21.4,96],["Merluzzo congelato",234.8,33.9,1.9,0,150],["Verdure",200,4,0,10,56],["Olio EVO",16.7,0,16.7,0,150]]},
- {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",139.6,14.3,0,5.6,80],["Burro di arachidi",20.5,5.3,9.9,2.3,120],["Gallette di riso",5.3,0.4,0.1,4.2,19]]}
+"Domenica ON":{type:"on",tag:"Allenamento 12:00",targets:{p:175,f:60,c:250,k:2224},meals:[
+ {t:"Colazione 08:00",items:[["Avena",14.8,2,1,8.6,55],["Uovo intero",50,6.2,4.4,0,64],["Albume",107.2,11.5,0,0,46],["Noci di pecan",16.1,1.2,11.6,1.3,116],["Mirtilli",51,0.5,0.1,5.2,25]]},
+ {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",35.4,2.6,0.2,28,118],["Whey isolate",25.9,23.3,0.2,0.8,99],["Banana",51.6,0.6,0.2,9,39],["Olio EVO",5.2,0,5.2,0,47]]},
+ {t:"Intra-WO 12:00",items:[["Ciclodestrine",20.1,0,0,20.1,80]]},
+ {t:"Pranzo post-WO 14:00",items:[["Patate classiche (crude)",518.1,10.4,0.5,82.9,373],["Petto di pollo",125.6,29.3,1,0,126],["Verdure",200,4,0,10,56]]},
+ {t:"Merenda 17:00",items:[["Albume",153,16.4,0,0,66],["Crema di riso",50.5,3.7,0.3,39.9,168],["Burro di arachidi",10.6,2.6,5.7,0.8,66]]},
+ {t:"Cena 20:00",items:[["Riso",26.6,1.8,0.1,21.4,89],["Merluzzo congelato",227.2,35.4,1.4,0,154],["Verdure",200,4,0,10,56],["Olio EVO",17,0,17,0,153]]},
+ {t:"Pre-Nanna 23:00",items:[["Yogurt greco 0%",135.1,13.9,0,5.4,77],["Burro di arachidi",20.4,5.1,11,1.6,128],["Gallette di riso",6.2,0.5,0.1,5,23]]}
 ]}
 };
 
 // ─── DATABASE ALIMENTI per 100g ─────────────────────────────────────────────
-const EXTRA=[["Pane bianco",9,1.2,55,265],["Cioccolato fondente 85%",12.5,46,22,584],["Melograno",0.5,0.2,15.9,63],["Fiocchi di avena",13.5,7,58,372],["Mandorle",21,50,22,579],["Noci normali",15,65,14,654],["Anacardi",18,44,30,553],
-["Fette Wasa (integrali)",11,2,60,320],["Pane integrale/segale",9,3,45,240],["Tonno in vetro al naturale",25,0.5,0,108],
-["Merluzzo congelato",14.4,0.8,0,64],["Nasello congelato",17,0.3,0,71],["Alici fresche",16.8,2.6,0,96],
-["Sgombro fresco",17,11.1,0,170],["Pesce spada fresco",20,4,0,121],["Calamari/Seppie fresche",12.6,1.7,0.6,68],
-["Polpo fresco",10.6,1,0.5,53],["Gamberetti sgusciati congelati",16,0.5,0,70],["Petto di tacchino",24,1.2,0,107],
-["Fettine di vitello magro",20.7,2,0,107],["Fesa di bovino (carpaccio)",22,2,0,108],
-["Crema di Avena",14,7,60,376],["Fichi freschi",1,0.3,19,75],["Prugne",0.7,0.2,11.5,46],
-["Fragole",0.7,0.3,7.7,32],["Pesche",0.8,0.2,9.5,39],["Melone",0.6,0.2,7.4,33],["Anguria",0.6,0.15,7.6,30],
-["Mango",0.6,0.3,15,60],["Pere",0.4,0.1,15,57],["Mele",0.3,0.2,13.8,52],["Kiwi",1.1,0.5,14.6,61],
-["Arance",0.9,0.1,11.8,47],["Riso soffiato",7,1,84.5,375],["Cous cous",13,1.5,72,357],
-["Pasta di semola",13,1.5,71,352],["Carne rossa magra - filetto di manzo",20.5,5,0,127],
-["Lonza di maiale",20.7,7,0,146],["Coniglio",21,4,0,126],["Sogliola",16.9,1.4,0.8,83],
-["Riso integrale",7.5,2.7,77,360],["Pasta integrale",13,2.5,67,340],["Gallette di mais",7.5,2.8,79,380],
-["Pane integrale",13,4,41,247],["Patate gialle/americane",2,0.1,17,77],["Farina di avena",13,7,60,370],
-["Purè di patate",2,3,14,95],["Frutti di bosco",0.7,0.3,10,45],["Burro di mandorle",21,55,19,610],
-["Avocado",2,15,9,160],["Crema di sesamo thai (tahin)",17,54,21,595],["Semi di sesamo",18,50,23,573],
-["Nocciole",15,61,17,628],["Tuorlo d'uovo",16,27,3.6,322]];
+// Unica fonte dei macro: il piano e ogni ricalcolo usano questi valori. Alimenti
+// generici da tabelle CREA (carbo disponibili, senza fibra); USDA dove il CREA
+// manca; valori tipici da etichetta per avena, yogurt, whey, gallette e prodotti di marca.
+const EXTRA=[["Avena",13.5,7,58,372],["Uovo intero",12.4,8.7,0,128],["Albume",10.7,0,0,43],["Noci di pecan",7.2,71.8,7.9,723],
+["Mirtilli",0.9,0.2,10.1,49],["Yogurt greco 0%",10.3,0,4,57],["Burro di arachidi",24.9,53.7,8,625],["Riso",6.7,0.4,80.4,334],
+["Salmone fresco",18.4,12,1,185],["Verdure",2,0,5,28],["Pane Azzimo",10.7,1,81.7,365],["Polenta (farina di mais)",8.7,2.7,73.5,341],
+["Tagliata di pollo (Lidl)",23,1.5,1,109],["Olio EVO",0,99.9,0,899],["Gallette di riso",8,1,81,375],["Crema di riso",7.3,0.5,79.1,332],
+["Whey isolate",90,0.8,2.9,383],["Banana",1.2,0.3,17.4,76],["Ciclodestrine",0,0,100,400],["Cous cous",13.7,1.1,76.5,361],
+["Petto di pollo",23.3,0.8,0,100],["Gamberetti sgusciati congelati",16.5,0.9,2.9,85],["Patate classiche (crude)",2,0.1,16,72],["Merluzzo congelato",15.6,0.6,0,68],
+["Tonno fresco",22.9,1.2,0,104],["Carne macinata magra di vitello",20.9,4.5,0,125],["Pasta di semola",13.5,1.2,72.7,341],["Riso soffiato",6,1,85.1,354],
+["Entrecôte",20,14,0,207],["Petto di tacchino",24,1.2,0,107],["Fettine di vitello magro",20.7,2.7,0,107],["Pane bianco",8.1,0.5,59.5,268],
+["Cioccolato fondente 85%",12.5,46,22,584],["Melograno",1.7,1.2,14.7,83],["Fiocchi di avena",13.5,7,58,372],["Mandorle",22,55.3,4.6,628],
+["Noci normali",14.3,68.1,5.1,702],["Anacardi",15,46,33,604],["Fette Wasa (integrali)",11,2,60,320],["Pane integrale/segale",8.3,1.7,45.4,228],
+["Tonno in vetro al naturale",25.1,0.3,0,103],["Nasello congelato",17.3,0.6,0,75],["Alici fresche",16.8,2.6,1.5,96],["Sgombro fresco",17,11.1,0.5,170],
+["Pesce spada fresco",19.7,6.7,0,144],["Calamari/Seppie fresche",12.6,1.7,0.6,68],["Polpo fresco",10.6,1,1.4,57],["Fesa di bovino (carpaccio)",21.8,1.8,0,103],
+["Crema di Avena",12.6,7.1,66.3,378],["Fichi freschi",0.9,0.2,14.2,63],["Prugne",0.5,0.1,10.5,45],["Fragole",0.9,0.4,5.3,30],
+["Pesche",0.8,0.1,6.1,30],["Melone",0.8,0.2,7.4,34],["Anguria",0.4,0,3.7,16],["Mango",1,0.2,12.6,56],
+["Pere",0.3,0.1,8.8,43],["Mele",0.3,0.1,13.7,57],["Kiwi",1.2,0.6,9,48],["Arance",0.7,0.2,7.8,37],
+["Carne rossa magra - filetto di manzo",20.5,5,0,127],["Lonza di maiale",20.7,7,0,146],["Coniglio",19.9,4.3,0,118],["Sogliola",16.9,1.4,0.8,83],
+["Riso integrale",7.5,1.9,77.4,341],["Pasta integrale",13.3,2.2,64.8,330],["Gallette di mais",7.5,2.8,79,380],["Pane integrale",8.5,1.3,44.1,224],
+["Patate gialle/americane",2,0.1,17,77],["Farina di avena",12.6,7.1,66.3,378],["Purè di patate",2,3,14,95],["Frutti di bosco",0.7,0.3,10,45],
+["Burro di mandorle",21,55.5,8.5,614],["Avocado",4.4,23,1.8,238],["Crema di sesamo thai (tahin)",17,53.8,11.9,595],["Semi di sesamo",17.7,49.7,11.6,573],
+["Nocciole",13.8,64.1,6.1,671],["Tuorlo d'uovo",15.8,29.1,0,325]];
 
 const FOODS={};
+for(const e of EXTRA) FOODS[e[0]]={p:e[1],f:e[2],c:e[3],k:e[4]};
 for(const k in PLANS) for(const m of PLANS[k].meals) for(const it of m.items){
   if(it[1]<=0||FOODS[it[0]])continue;
   FOODS[it[0]]={p:it[2]/it[1]*100,f:it[3]/it[1]*100,c:it[4]/it[1]*100,k:it[5]/it[1]*100};
 }
-for(const e of EXTRA) if(!FOODS[e[0]]) FOODS[e[0]]={p:e[1],f:e[2],c:e[3],k:e[4]};
 
 // ─── STATO ──────────────────────────────────────────────────────────────────
 let STATE=JSON.parse(JSON.stringify(PLANS));
@@ -672,7 +678,7 @@ function mergeMeals(){
   // rifinitura: passi di 0,1 g sulle fonti (verdure escluse) per togliere i
   // residui di arrotondamento e centrare esattamente la somma dei macro
   const err=()=>{let e=0;[["p",2],["f",3],["c",4]].forEach(([k,c])=>{e+=Math.abs(items.reduce((x,it)=>x+it[c],0)-targets[k]);});return e;};
-  const regrams=(it,g)=>{const q=g/it[1];return [it[0],r1(g),r1(it[2]*q),r1(it[3]*q),r1(it[4]*q),Math.round(it[5]*q)];};
+  const regrams=(it,g)=>{if(FOODS[it[0]])return mkItem(it[0],r1(g));const q=g/it[1];return [it[0],r1(g),r1(it[2]*q),r1(it[3]*q),r1(it[4]*q),Math.round(it[5]*q)];};
   const base=items.map(it=>it.slice());
   for(let pass=0;pass<40&&err()>0.05;pass++){
     let best=null,be=err();
@@ -770,7 +776,11 @@ function autoAdjustAll(items,target,protect,noIncrease){
     if(!moved)break;
   }
   items.forEach(it=>{
-    it[1]=r1(it[1]);it[2]=r1(it[2]);it[3]=r1(it[3]);it[4]=r1(it[4]);it[5]=Math.round(it[5]);
+    it[1]=r1(it[1]);
+    // macro sempre dalla tabella: riscalare valori già arrotondati accumula errori
+    const F=FOODS[it[0]],q=it[1]/100;
+    if(F&&it[1]>0){it[2]=F.p*q;it[3]=F.f*q;it[4]=F.c*q;it[5]=F.k*q;}
+    it[2]=r1(it[2]);it[3]=r1(it[3]);it[4]=r1(it[4]);it[5]=Math.round(it[5]);
   });
 }
 
