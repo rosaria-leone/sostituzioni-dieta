@@ -763,8 +763,15 @@ function autoAdjustAll(items,target,protect,noIncrease){
       // riempiono gli alimenti che aggiungi tu
       if(noIncrease&&noIncrease[key]&&delta>0)return;
       // trova, tra gli alimenti modificabili del pasto/giorno, quello col valore più alto per questo macro
+      // prima scelta: alimenti in cui questo macro è il principale (per calorie),
+      // così le fette integrali (14 g di proteine) restano una fonte di carbo e
+      // le proteine si regolano sull'albume; se non ce ne sono, regola di prima
+      const dom=it=>{const a=[it[2]*4,it[3]*9,it[4]*4];return ["p","f","c"][a.indexOf(Math.max(...a))];};
       let best=-1,bestVal=-1;
-      items.forEach((it,i)=>{ if(!(protect&&protect.includes(it)) && it[1]>0 && it[col]/it[1]*100>=SOURCE_MIN[key] && it[col]>bestVal){bestVal=it[col];best=i;} });
+      for(const strict of [true,false]){
+        items.forEach((it,i)=>{ if(!(protect&&protect.includes(it)) && it[1]>0 && it[col]/it[1]*100>=SOURCE_MIN[key] && (!strict||dom(it)===key) && it[col]>bestVal){bestVal=it[col];best=i;} });
+        if(best>=0)break;
+      }
       if(best<0||bestVal<=0)return; // nessun alimento adatto da scalare
       const it=items[best];
       const newMacroVal=Math.max(0.1,it[col]+delta);
