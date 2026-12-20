@@ -318,13 +318,13 @@ td:first-child,th:first-child{text-align:left;font-weight:600;}
 <script>
 // ─── PIANI BASE (dai PDF) ───────────────────────────────────────────────────
 const PLANS = {
-"Lunedì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2379},meals:[
+"Lunedì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2359},meals:[
  {t:"Colazione 08:00",items:[["Fette biscottate integrali",20,2.8,2,12.6,79],["Marmellata light",5,0,0,1.8,7],["Mirtilli",45,0.4,0.1,4.5,22],["Albume",51,5.5,0,0,22],["Uovo intero",50,6.2,4.4,0,64],["Cioccolato fondente 85%",21,2.6,9.7,4.6,123]]},
  {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",49,3.6,0.2,38.8,163],["Banana",63,0.8,0.2,11,48],["Proteine dell'uovo in polvere",14,11.2,0,0.7,48],["Cioccolato fondente 85%",10,1.3,4.6,2.2,58]]},
  {t:"Intra-WO 12:00",items:[["Ciclodestrine",28,0,0,28,112]]},
- {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",18,14.4,0.1,0.9,62],["Crema di riso",58,4.2,0.3,45.9,193],["Corn flakes",53,3.5,0.4,46.3,195],["Coco Pops Barchette",60,6,1.3,46.2,228]]},
+ {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",21,16.8,0.1,1.1,72],["Crema di riso",87,6.4,0.4,68.8,289],["Corn flakes",79,5.2,0.6,69,290]]},
  {t:"Pranzo 17:00",items:[["Riso",52,3.5,0.2,41.8,174],["Petto di pollo",89,20.7,0.7,0,89],["Verdure",200,4,0,10,56],["Olio EVO",5,0,5,0,45]]},
- {t:"Cena 20:00",items:[["Pane integrale/segale",82,6.8,1.4,37.2,187],["Carne macinata magra di vitello",86,18,3.9,0,108],["Verdure",200,4,0,10,56],["Olio EVO",11,0,11,0,99]]},
+ {t:"Cena 20:00",items:[["Pane integrale/segale",82,6.8,1.4,37.2,187],["Carne macinata magra di vitello",85,17.8,3.8,0,106],["Verdure",200,4,0,10,56],["Olio EVO",12,0,12,0,108]]},
  {t:"Pre-Nanna 23:00",items:[["Uovo intero",50,6.2,4.4,0,64],["Albume",48,5.1,0,0,21],["Burro di arachidi",9,2.2,4.8,0.7,56]]}
 ]},
 "Martedì OFF":{type:"off",tag:"Riposo",targets:{p:133,f:75,c:210,k:2036},meals:[
@@ -335,13 +335,13 @@ const PLANS = {
  {t:"Cena 20:00",items:[["Patate classiche (crude)",191,3.8,0.2,30.6,138],["Salmone fresco",84,15.5,10.1,0.8,155],["Verdure",200,4,0,10,56],["Olio EVO",3,0,3,0,27]]},
  {t:"Pre-Nanna 23:00",items:[["Uovo intero",50,6.2,4.4,0,64],["Albume",119,12.7,0,0,51],["Burro di arachidi",15,3.7,8.1,1.2,94]]}
 ]},
-"Mercoledì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2379},meals:[
+"Mercoledì ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2362},meals:[
  {t:"Colazione 08:00",items:[["Fette biscottate integrali",20,2.8,2,12.6,79],["Marmellata light",5,0,0,1.8,7],["Mirtilli",45,0.4,0.1,4.5,22],["Albume",51,5.5,0,0,22],["Uovo intero",50,6.2,4.4,0,64],["Cioccolato fondente 85%",21,2.6,9.7,4.6,123]]},
  {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",49,3.6,0.2,38.8,163],["Banana",63,0.8,0.2,11,48],["Proteine dell'uovo in polvere",14,11.2,0,0.7,48],["Cioccolato fondente 85%",10,1.3,4.6,2.2,58]]},
  {t:"Intra-WO 12:00",items:[["Ciclodestrine",28,0,0,28,112]]},
- {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",18,14.4,0.1,0.9,62],["Crema di riso",58,4.2,0.3,45.9,193],["Corn flakes",53,3.5,0.4,46.3,195],["Coco Pops Barchette",60,6,1.3,46.2,228]]},
+ {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",21,16.8,0.1,1.1,72],["Crema di riso",87,6.4,0.4,68.8,289],["Corn flakes",79,5.2,0.6,69,290]]},
  {t:"Pranzo 17:00",items:[["Riso",52,3.5,0.2,41.8,174],["Petto di pollo",89,20.7,0.7,0,89],["Verdure",200,4,0,10,56],["Olio EVO",5,0,5,0,45]]},
- {t:"Cena 20:00",items:[["Pasta integrale",57,7.6,1.3,36.9,188],["Fettine di vitello magro",83,17.2,2.2,0,89],["Verdure",200,4,0,10,56],["Olio EVO",13,0,13,0,117]]},
+ {t:"Cena 20:00",items:[["Pasta integrale",58,7.7,1.3,37.6,191],["Fettine di vitello magro",81,16.8,2.2,0,87],["Verdure",200,4,0,10,56],["Olio EVO",14,0,14,0,126]]},
  {t:"Pre-Nanna 23:00",items:[["Uovo intero",50,6.2,4.4,0,64],["Albume",48,5.1,0,0,21],["Burro di arachidi",9,2.2,4.8,0.7,56]]}
 ]},
 "Giovedì OFF":{type:"off",tag:"Riposo",targets:{p:133,f:75,c:210,k:2039},meals:[
@@ -360,22 +360,22 @@ const PLANS = {
  {t:"Cena 20:00",items:[["Pane integrale/segale",69,5.7,1.2,31.3,157],["Lonza di maiale",64,13.2,4.5,0,93],["Verdure",200,4,0,10,56],["Olio EVO",6,0,6,0,54]]},
  {t:"Pre-Nanna 23:00",items:[["Uovo intero",50,6.2,4.4,0,64],["Albume",119,12.7,0,0,51],["Burro di arachidi",15,3.7,8.1,1.2,94]]}
 ]},
-"Sabato ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2375},meals:[
+"Sabato ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2358},meals:[
  {t:"Colazione 08:00",items:[["Fette biscottate integrali",20,2.8,2,12.6,79],["Marmellata light",5,0,0,1.8,7],["Mirtilli",45,0.4,0.1,4.5,22],["Albume",51,5.5,0,0,22],["Uovo intero",50,6.2,4.4,0,64],["Cioccolato fondente 85%",21,2.6,9.7,4.6,123]]},
  {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",49,3.6,0.2,38.8,163],["Banana",63,0.8,0.2,11,48],["Proteine dell'uovo in polvere",14,11.2,0,0.7,48],["Cioccolato fondente 85%",10,1.3,4.6,2.2,58]]},
  {t:"Intra-WO 12:00",items:[["Ciclodestrine",28,0,0,28,112]]},
- {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",18,14.4,0.1,0.9,62],["Crema di riso",58,4.2,0.3,45.9,193],["Corn flakes",53,3.5,0.4,46.3,195],["Coco Pops Barchette",60,6,1.3,46.2,228]]},
+ {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",21,16.8,0.1,1.1,72],["Crema di riso",87,6.4,0.4,68.8,289],["Corn flakes",79,5.2,0.6,69,290]]},
  {t:"Pranzo 17:00",items:[["Riso",52,3.5,0.2,41.8,174],["Petto di pollo",89,20.7,0.7,0,89],["Verdure",200,4,0,10,56],["Olio EVO",5,0,5,0,45]]},
- {t:"Cena 20:00",items:[["Pane integrale/segale",80,6.6,1.4,36.3,182],["Branzino (spigola d'allevamento)",85,18.1,5.8,0.7,127],["Verdure",200,4,0,10,56],["Olio EVO",9,0,9,0,81]]},
+ {t:"Cena 20:00",items:[["Pane integrale/segale",81,6.7,1.4,36.8,185],["Branzino (spigola d'allevamento)",84,17.9,5.7,0.7,125],["Verdure",200,4,0,10,56],["Olio EVO",10,0,10,0,90]]},
  {t:"Pre-Nanna 23:00",items:[["Uovo intero",50,6.2,4.4,0,64],["Albume",48,5.1,0,0,21],["Burro di arachidi",9,2.2,4.8,0.7,56]]}
 ]},
-"Domenica ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2382},meals:[
+"Domenica ON":{type:"on",tag:"Allenamento 12:00",targets:{p:133,f:55,c:343,k:2366},meals:[
  {t:"Colazione 08:00",items:[["Fette biscottate integrali",20,2.8,2,12.6,79],["Marmellata light",5,0,0,1.8,7],["Mirtilli",45,0.4,0.1,4.5,22],["Albume",51,5.5,0,0,22],["Uovo intero",50,6.2,4.4,0,64],["Cioccolato fondente 85%",21,2.6,9.7,4.6,123]]},
  {t:"Spuntino pre-WO 11:00",items:[["Crema di riso",49,3.6,0.2,38.8,163],["Banana",63,0.8,0.2,11,48],["Proteine dell'uovo in polvere",14,11.2,0,0.7,48],["Cioccolato fondente 85%",10,1.3,4.6,2.2,58]]},
  {t:"Intra-WO 12:00",items:[["Ciclodestrine",28,0,0,28,112]]},
- {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",18,14.4,0.1,0.9,62],["Crema di riso",58,4.2,0.3,45.9,193],["Corn flakes",53,3.5,0.4,46.3,195],["Coco Pops Barchette",60,6,1.3,46.2,228]]},
+ {t:"Post-WO 14:00",items:[["Proteine dell'uovo in polvere",21,16.8,0.1,1.1,72],["Crema di riso",87,6.4,0.4,68.8,289],["Corn flakes",79,5.2,0.6,69,290]]},
  {t:"Pranzo 17:00",items:[["Riso",52,3.5,0.2,41.8,174],["Petto di pollo",89,20.7,0.7,0,89],["Verdure",200,4,0,10,56],["Olio EVO",5,0,5,0,45]]},
- {t:"Cena 20:00",items:[["Pasta integrale",57,7.6,1.3,36.9,188],["Nasello congelato",99,17.1,0.6,0,74],["Verdure",200,4,0,10,56],["Olio EVO",15,0,15,0,135]]},
+ {t:"Cena 20:00",items:[["Pasta integrale",58,7.7,1.3,37.6,191],["Nasello congelato",97,16.8,0.6,0,73],["Verdure",200,4,0,10,56],["Olio EVO",16,0,16,0,144]]},
  {t:"Pre-Nanna 23:00",items:[["Uovo intero",50,6.2,4.4,0,64],["Albume",48,5.1,0,0,21],["Burro di arachidi",9,2.2,4.8,0.7,56]]}
 ]}
 };
