@@ -664,7 +664,7 @@ function mergeMeals(){
   const items=JSON.parse(JSON.stringify(meals[main].items));
   const cols={p:2,f:3,c:4};
   ["p","f","c"].forEach(key=>{
-    const col=cols[key],isSrc=it=>it[1]>0&&it[col]/it[1]*100>=SOURCE_MIN[key];
+    const col=cols[key],isSrc=it=>isSource(it,key);
     if(items.some(isSrc))return;
     let best=null;
     sel.forEach(i=>{if(i!==main)meals[i].items.forEach(it=>{if(isSrc(it)&&(!best||it[col]>best[col]))best=it;});});
@@ -743,6 +743,13 @@ function bar(cls,label,val,tgt,unit){
 // macro: sotto questa soglia non viene usato come leva, altrimenti per coprire
 // 50 g di carbo si arriverebbe a 700 g di verdure.
 const SOURCE_MIN={p:8,f:8,c:12};
+// e il macro deve dare almeno un quarto delle calorie dell'alimento: il burro di
+// arachidi (13 g di carbo) o il fondente non sono fonti di carbo, altrimenti per
+// coprire i carbo si gonfierebbero i grassi
+const isSource=(it,key)=>{
+  const col={p:2,f:3,c:4}[key],kc=it[2]*4+it[3]*9+it[4]*4;
+  return it[1]>0&&it[col]/it[1]*100>=SOURCE_MIN[key]&&it[col]*(key==="f"?9:4)>=kc*0.25;
+};
 function autoAdjustAll(items,target,protect,noIncrease){
   const cols={p:2,f:3,c:4};
   // più passate: una singola passata lascia residui quando il cibo dominante
@@ -771,7 +778,7 @@ function autoAdjustAll(items,target,protect,noIncrease){
       const dom=it=>{const a=[it[2]*4,it[3]*9,it[4]*4];return ["p","f","c"][a.indexOf(Math.max(...a))];};
       let best=-1,bestVal=-1;
       for(const strict of [true,false]){
-        items.forEach((it,i)=>{ if(!(protect&&protect.includes(it)) && it[1]>0 && it[col]/it[1]*100>=SOURCE_MIN[key] && (!strict||dom(it)===key) && it[col]>bestVal){bestVal=it[col];best=i;} });
+        items.forEach((it,i)=>{ if(!(protect&&protect.includes(it)) && isSource(it,key) && (!strict||dom(it)===key) && it[col]>bestVal){bestVal=it[col];best=i;} });
         if(best>=0)break;
       }
       if(best<0||bestVal<=0)return; // nessun alimento adatto da scalare
