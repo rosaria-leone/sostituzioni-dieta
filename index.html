@@ -627,6 +627,7 @@ function mergeCard(){
   }).join("");
   const n=mergeSel.length;
   const main=n>=2?mainOf(mergeSel):null;
+  const fatX=n>=2&&fatReceivers(mergeSel,main).length?r1(S.f-PREWO_FAT_MAX):0;
   return `<div class="card">
     <div class="sec-head"><span class="ico">🔗</span><div><h2>Unisci pasti</h2><p>Spunta i pasti da unire: la somma dei macro compare sotto</p></div></div>
     <div class="mchips">${chips}</div>
@@ -638,7 +639,8 @@ function mergeCard(){
     </div>`:""}
     ${n>=2?`<label>Pasto principale</label>
     <select onchange="mergeMain=+this.value;renderDay()">${[...mergeSel].sort((a,b)=>a-b).map(i=>`<option value="${i}" ${i===main?"selected":""}>${mealName(meals[i])}</option>`).join("")}</select>
-    <p class="note">Tutti i macro finiscono negli alimenti di <b>${mealName(meals[main])}</b>: i carbo sulla sua fonte di carbo, le proteine sulla sua fonte di proteine, i grassi sui suoi grassi. Se gli manca una fonte (es. niente grassi) la prendo dall'altro pasto. Il pasto unito tiene l'orario del principale; con "✂️ Separa" torna tutto com'era prima.</p>`:""}
+    <p class="note">Tutti i macro finiscono negli alimenti di <b>${mealName(meals[main])}</b>: i carbo sulla sua fonte di carbo, le proteine sulla sua fonte di proteine, i grassi sui suoi grassi. Se gli manca una fonte (es. niente grassi) la prendo dall'altro pasto. Il pasto unito tiene l'orario del principale; con "✂️ Separa" torna tutto com'era prima.</p>
+    ${fatX>0?`<p class="note">🍫 Giorno ON con il pre-WO: il pasto unito tiene al massimo <b>${PREWO_FAT_MAX} g di grassi</b>. Gli altri <b>${fatX} g</b> vanno metà sulla cena e metà sul pre-nanna.${main!==preWoIn(mergeSel)?" Con la colazione come principale (uovo, fette) non si scende a 5 g: scegli lo Spuntino pre-WO.":""}</p>`:""}`:""}
     <div class="btns"><button class="btn btn-small" ${n<2?"disabled":""} onclick="mergeMeals()">🔗 Unisci ${n>=2?n+" pasti":""}</button><button class="btn btn2 btn-small" onclick="mergeOpen=false;mergeSel=[];mergeMain=null;renderDay()">Annulla</button></div>
   </div>`;
 }
@@ -646,7 +648,59 @@ function mergeCard(){
 function mainOf(sel){
   const meals=STATE[curDay].meals;
   if(sel.includes(mergeMain))return mergeMain;
+  const w=preWoIn(sel);
+  if(w!==undefined&&sel.some(i=>/Colazione/i.test(meals[i].t)))return w;
   return sel.reduce((a,b)=>mealMacros(meals[b]).k>mealMacros(meals[a]).k?b:a,sel[0]);
+}
+// giorni ON: il pre-WO tiene al massimo 5 g di grassi (un pezzetto di fondente).
+// Se lo unisci ad altri pasti (es. colazione), i grassi in più vanno metà sulla
+// cena e metà sul pre-nanna, che si ribilanciano da soli.
+const PREWO_FAT_MAX=5;
+function preWoIn(sel){
+  const meals=STATE[curDay].meals;
+  return STATE[curDay].type==="on"?sel.find(i=>/pre-WO/i.test(meals[i].t)):undefined;
+}
+// la regola vale se il pasto unito si mangia entro il pre-WO (principale =
+// colazione o pre-WO); ritorna i pasti che ricevono i grassi (cena, pre-nanna)
+function fatReceivers(sel,main){
+  const meals=STATE[curDay].meals,w=preWoIn(sel);
+  if(w===undefined||mealSlot(meals[main],main)>mealSlot(meals[w],w))return [];
+  return meals.map((m,i)=>i).filter(i=>!sel.includes(i)&&!meals[i].free&&/Cena|Pre-Nanna/i.test(meals[i].t));
+}
+// rifinitura a passi di 1 g sulle fonti (verdure escluse, e uova se keepEggs)
+// per togliere i residui di arrotondamento e centrare i target del pasto
+function fineTune(items,targets,keepEggs){
+  const err=()=>{let e=0;[["p",2],["f",3],["c",4]].forEach(([k,c])=>{e+=Math.abs(items.reduce((x,it)=>x+it[c],0)-targets[k]);});return e;};
+  const regrams=(it,g)=>{if(FOODS[it[0]])return mkItem(it[0],g);g=rg(g);const q=g/it[1];return [it[0],g,r1(it[2]*q),r1(it[3]*q),r1(it[4]*q),Math.round(it[5]*q)];};
+  const base=items.map(it=>it.slice());
+  for(let pass=0;pass<40&&err()>0.05;pass++){
+    let best=null,be=err();
+    items.forEach((it,i)=>{if(it[0]==="Verdure"||(keepEggs&&it[0]==="Uovo intero")||!(it[1]>0))return;
+      [-1,1,-2,2].forEach(st=>{const old=items[i];items[i]=regrams(base[i],old[1]+st);const e=err();if(e<be-1e-9){be=e;best=[i,items[i]];}items[i]=old;});});
+    if(!best)break;items[best[0]]=best[1];
+  }
+}
+// aggiunge "extra" g di grassi a parti uguali sui pasti rec (pre-nanna prima,
+// cena per ultima: assorbe i pochi carbo e proteine che porta il burro di
+// arachidi, così il giorno resta sui target). Ritorna le copie di prima.
+function moveFat(rec,extra){
+  const meals=STATE[curDay].meals;
+  const saved=rec.map(i=>({slot:mealSlot(meals[i],i),meal:JSON.parse(JSON.stringify(meals[i]))}));
+  const order=[...rec].sort((a,b)=>(/Cena/i.test(meals[a].t)?1:0)-(/Cena/i.test(meals[b].t)?1:0));
+  const share=extra/rec.length,drift={p:0,c:0},plan={p:0,c:0};
+  rec.forEach(i=>{const t=ensureMealTargets(i);plan.p+=t.p;plan.c+=t.c;});
+  order.forEach((i,n)=>{
+    const m=meals[i],t=ensureMealTargets(i),last=n===order.length-1;
+    const nt={p:r1(t.p-(last?drift.p:0)),f:r1(t.f+share),c:r1(t.c-(last?drift.c:0))};
+    nt.k=Math.round(t.k+share*9-(last?(drift.p+drift.c)*4:0));
+    autoAdjustAll(m.items,nt,m.items.filter(it=>it[0]==="Uovo intero"));
+    fineTune(m.items,nt,true);
+    const a=mealMacros(m);
+    if(!last){drift.p+=a.p-nt.p;drift.c+=a.c-nt.c;m.targets={p:r1(a.p),f:r1(a.f),c:r1(a.c),k:Math.round(a.k)};}
+    else m.targets=nt;
+  });
+  const now={p:0,c:0};rec.forEach(i=>{const a=mealMacros(meals[i]);now.p+=a.p;now.c+=a.c;});
+  return {saved,left:{p:now.p-plan.p,c:now.c-plan.c}};
 }
 function toggleMerge(mi){
   mergeSel=mergeSel.includes(mi)?mergeSel.filter(x=>x!==mi):[...mergeSel,mi];
@@ -661,6 +715,8 @@ function mergeMeals(){
   sel.forEach(i=>{const t=ensureMealTargets(i);tg.p+=t.p;tg.f+=t.f;tg.c+=t.c;tg.k+=t.k;});
   const parts=sel.map(i=>JSON.parse(JSON.stringify(meals[i])));
   const main=mainOf(sel);
+  const rec=fatReceivers(sel,main),fatAll=tg.f,capped=rec.length>0&&tg.f>PREWO_FAT_MAX+0.05;
+  if(capped){tg.k-=(tg.f-PREWO_FAT_MAX)*9;tg.f=PREWO_FAT_MAX;}
   // restano solo gli alimenti del pasto principale; per ogni macro che non ha
   // una vera fonte tra questi si porta dietro la fonte più ricca degli altri pasti
   const items=JSON.parse(JSON.stringify(meals[main].items));
@@ -681,23 +737,32 @@ function mergeMeals(){
     else items.push(JSON.parse(JSON.stringify(it)));
   });});
   const targets={p:r1(tg.p),f:r1(tg.f),c:r1(tg.c),k:Math.round(tg.k)};
-  autoAdjustAll(items,targets); // le fonti del principale crescono fino alla somma dei macro
-  // rifinitura: passi di 1 g sulle fonti (verdure escluse) per togliere i
-  // residui di arrotondamento e centrare esattamente la somma dei macro
-  const err=()=>{let e=0;[["p",2],["f",3],["c",4]].forEach(([k,c])=>{e+=Math.abs(items.reduce((x,it)=>x+it[c],0)-targets[k]);});return e;};
-  const regrams=(it,g)=>{if(FOODS[it[0]])return mkItem(it[0],g);g=rg(g);const q=g/it[1];return [it[0],g,r1(it[2]*q),r1(it[3]*q),r1(it[4]*q),Math.round(it[5]*q)];};
-  const base=items.map(it=>it.slice());
-  for(let pass=0;pass<40&&err()>0.05;pass++){
-    let best=null,be=err();
-    items.forEach((it,i)=>{if(it[0]==="Verdure"||!(it[1]>0))return;
-      [-1,1,-2,2].forEach(st=>{const old=items[i];items[i]=regrams(base[i],old[1]+st);const e=err();if(e<be-1e-9){be=e;best=[i,items[i]];}items[i]=old;});});
-    if(!best)break;items[best[0]]=best[1];
+  // l'uovo resta intero (50 g): non lo si usa per i ritocchi
+  const eggs=()=>items.filter(it=>it[0]==="Uovo intero");
+  autoAdjustAll(items,targets,capped?eggs():undefined); // le fonti del principale crescono fino alla somma dei macro
+  fineTune(items,targets,true);
+  // si spostano i grassi rimasti davvero fuori dal pasto unito (se i suoi
+  // alimenti non scendono fino a 5 g, il target del pasto sale di conseguenza)
+  let moved=null;
+  if(capped){
+    const fm=r1(items.reduce((x,it)=>x+it[3],0));
+    if(fm>targets.f){targets.k=Math.round(targets.k+(fm-targets.f)*9);targets.f=fm;}
+    if(fatAll-fm>0.05){
+      const r=moveFat(rec,fatAll-fm);moved=r.saved;
+      // se cena e pre-nanna non hanno assorbito i pochi carbo/proteine del burro
+      // di arachidi (es. cena già nel pasto unito), li toglie il pasto unito
+      if(Math.abs(r.left.p)>0.3||Math.abs(r.left.c)>0.3){
+        targets.p=r1(targets.p-r.left.p);targets.c=r1(targets.c-r.left.c);targets.k=Math.round(targets.k-(r.left.p+r.left.c)*4);
+        autoAdjustAll(items,targets,eggs());fineTune(items,targets,true);
+      }
+    }
   }
   const merged={
     t:[main,...sel.filter(i=>i!==main)].map(i=>mealName(meals[i])).join(" + "),
     slot:meals[main].slot,
     items,targets,parts
   };
+  if(moved)merged.moved=moved; // cena e pre-nanna com'erano, per "Separa"
   for(let j=sel.length-1;j>=0;j--)meals.splice(sel[j],1);
   meals.push(merged);
   meals.sort((a,b)=>a.slot-b.slot);
@@ -708,7 +773,10 @@ function splitMeal(mi){
   const meals=STATE[curDay].meals;
   const parts=meals[mi].parts;
   if(!parts)return;
+  const moved=meals[mi].moved||[];
   meals.splice(mi,1,...parts);
+  // cena e pre-nanna tornano come prima dell'unione (senza i grassi spostati)
+  moved.forEach(sv=>{const j=meals.findIndex((m,i)=>mealSlot(m,i)===sv.slot&&!m.parts);if(j>=0)meals[j]=sv.meal;});
   meals.sort((a,b)=>a.slot-b.slot);
   swapCtx=null;addCtx=null;editMealIdx=null;
   renderDay();
